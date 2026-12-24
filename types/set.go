@@ -14,6 +14,7 @@ type SetAdder interface {
 //
 // It is implemented in Go as a map with empty struct values; the actual set
 // of generic "interface{}" items is thus represented by all the keys.
+// Python "bytes" items are stored as Bytes.
 type Set map[interface{}]setEmptyStruct
 
 var _ SetAdder = &Set{}
@@ -31,7 +32,7 @@ func NewSet() *Set {
 func NewSetFromSlice(slice []interface{}) *Set {
 	s := make(Set, len(slice))
 	for _, item := range slice {
-		s[item] = setEmptyStruct{}
+		s[mapKey(item)] = setEmptyStruct{}
 	}
 	return &s
 }
@@ -43,12 +44,12 @@ func (s *Set) Len() int {
 
 // Add adds one element to the Set.
 func (s *Set) Add(v interface{}) {
-	(*s)[v] = setEmptyStruct{}
+	(*s)[mapKey(v)] = setEmptyStruct{}
 }
 
 // Has returns whether the given value is present in the Set (true)
 // or not (false).
 func (s *Set) Has(v interface{}) bool {
-	_, ok := (*s)[v]
+	_, ok := (*s)[mapKey(v)]
 	return ok
 }

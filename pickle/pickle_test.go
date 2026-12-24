@@ -496,6 +496,34 @@ func TestFrozenSetP4OneItem(t *testing.T) {
 	}
 }
 
+func TestP4SetWithBytes(t *testing.T) {
+	// pickle.dumps({b'ab', 'ab'}, protocol=4)
+	actual := loadsNoErr(t, "\x80\x04\x95\x0f\x00\x00\x00\x00\x00\x00\x00"+
+		"\x8f\x94(C\x02ab\x94\x8c\x02ab\x94\x90.")
+	switch v := actual.(type) {
+	case *types.Set:
+		if v.Len() != 2 || !v.Has([]byte("ab")) || !v.Has("ab") {
+			t.Error("expected {b'ab', 'ab'}, actual:", actual)
+		}
+	default:
+		t.Error("expected Set, actual:", actual)
+	}
+}
+
+func TestP4FrozenSetWithBytes(t *testing.T) {
+	// pickle.dumps(frozenset({b'ab'}), protocol=4)
+	actual := loadsNoErr(t, "\x80\x04\x95\x09\x00\x00\x00\x00\x00\x00\x00"+
+		"(C\x02ab\x94\x91\x94.")
+	switch v := actual.(type) {
+	case *types.FrozenSet:
+		if v.Len() != 1 || !v.Has([]byte("ab")) || v.Has("ab") {
+			t.Error("expected {b'ab'}, actual:", actual)
+		}
+	default:
+		t.Error("expected FrozenSet, actual:", actual)
+	}
+}
+
 func TestP0GenericObject(t *testing.T) {
 	// class Foo(): pass
 	// pickle.dumps(Foo(), protocol=0)
@@ -616,6 +644,24 @@ func TestP4OrderedDictWithOneKeyValue(t *testing.T) {
 		}
 	default:
 		t.Error("expected Dict, actual:", actual)
+	}
+}
+
+func TestP3OrderedDictWithBytesKey(t *testing.T) {
+	// pickle.dumps(collections.OrderedDict([(b'ab', 1)]), protocol=3)
+	actual := loadsNoErr(t, "\x80\x03ccollections\nOrderedDict\nq\x00)Rq\x01"+
+		"C\x02abq\x02K\x01s.")
+	switch v := actual.(type) {
+	case *types.OrderedDict:
+		if x, ok := v.Get([]byte("ab")); v.Len() != 1 || !ok || x != 1 {
+			t.Error("expected {b'ab': 1}, actual:", actual)
+		}
+		entry := v.List.Front().Value.(*types.OrderedDictEntry)
+		if k, ok := entry.Key.([]byte); !ok || string(k) != "ab" {
+			t.Errorf("expected []byte key, actual: %#v", entry.Key)
+		}
+	default:
+		t.Error("expected OrderedDict, actual:", actual)
 	}
 }
 

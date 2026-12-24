@@ -8,6 +8,7 @@ package types
 //
 // It is implemented in Go as a map with empty struct values; the actual set
 // of generic "interface{}" items is thus represented by all the keys.
+// Python "bytes" items are stored as Bytes.
 type FrozenSet map[interface{}]frozenSetEmptyStruct
 
 type frozenSetEmptyStruct struct{}
@@ -17,7 +18,7 @@ type frozenSetEmptyStruct struct{}
 func NewFrozenSetFromSlice(slice []interface{}) *FrozenSet {
 	f := make(FrozenSet, len(slice))
 	for _, item := range slice {
-		f[item] = frozenSetEmptyStruct{}
+		f[mapKey(item)] = frozenSetEmptyStruct{}
 	}
 	return &f
 }
@@ -30,6 +31,6 @@ func (f *FrozenSet) Len() int {
 // Has returns whether the given value is present in the FrozenSet (true)
 // or not (false).
 func (f *FrozenSet) Has(v interface{}) bool {
-	_, ok := (*f)[v]
+	_, ok := (*f)[mapKey(v)]
 	return ok
 }
