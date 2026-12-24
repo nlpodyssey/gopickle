@@ -37,6 +37,8 @@ func (*OrderedDictClass) Call(args ...interface{}) (interface{}, error) {
 type OrderedDict struct {
 	// Map associates a key of any type (interface{}) to OrderedDictEntry
 	// pointer values. These values are shared with List.
+	// Python "bytes" keys are stored here as Bytes; the Key field of the
+	// entry is still a []byte.
 	Map map[interface{}]*OrderedDictEntry
 	// List is an ordered list of OrderedDictEntry pointers, which are
 	// also shared with Map.
@@ -76,7 +78,8 @@ func NewOrderedDict() *OrderedDict {
 // If the key already exists, the existing associated value is replaced with the
 // new one, and the original position is maintained.
 func (o *OrderedDict) Set(k, v interface{}) {
-	if entry, ok := o.Map[k]; ok {
+	mk := mapKey(k)
+	if entry, ok := o.Map[mk]; ok {
 		entry.Value = v
 		return
 	}
@@ -86,13 +89,13 @@ func (o *OrderedDict) Set(k, v interface{}) {
 		Value: v,
 	}
 	entry.ListElement = o.List.PushBack(entry)
-	o.Map[k] = entry
+	o.Map[mk] = entry
 }
 
 // Get returns the value associated with the given key (if any), and whether
 // the key is present or not.
 func (o *OrderedDict) Get(k interface{}) (interface{}, bool) {
-	entry, ok := o.Map[k]
+	entry, ok := o.Map[mapKey(k)]
 	if !ok {
 		return nil, false
 	}
