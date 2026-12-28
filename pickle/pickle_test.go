@@ -99,12 +99,12 @@ func TestBinInt2P2(t *testing.T) {
 
 func TestLongP1Positive(t *testing.T) {
 	// pickle.dumps(100200300400, protocol=1)
-	loadsNoErrEqual(t, "L100200300400L\n.", 100200300400)
+	loadsLongEqual(t, "L100200300400L\n.", 100200300400)
 }
 
 func TestLongP1Negative(t *testing.T) {
 	// pickle.dumps(-100200300400, protocol=1)
-	loadsNoErrEqual(t, "L-100200300400L\n.", -100200300400)
+	loadsLongEqual(t, "L-100200300400L\n.", -100200300400)
 }
 
 func TestLongP1BigPositive(t *testing.T) {
@@ -372,12 +372,12 @@ func TestBinFloaP2tNegative(t *testing.T) {
 
 func TestLong1P2SmallPositive(t *testing.T) {
 	// pickle.dumps(100200300400, protocol=2)
-	loadsNoErrEqual(t, "\x80\x02\x8a\x05p?gT\x17.", 100200300400)
+	loadsLongEqual(t, "\x80\x02\x8a\x05p?gT\x17.", 100200300400)
 }
 
 func TestLong1P2SmallNegative(t *testing.T) {
 	// pickle.dumps(-100200300400, protocol=2)
-	loadsNoErrEqual(t, "\x80\x02\x8a\x05\x90\xc0\x98\xab\xe8.", -100200300400)
+	loadsLongEqual(t, "\x80\x02\x8a\x05\x90\xc0\x98\xab\xe8.", -100200300400)
 }
 
 func TestLong1P2BigPositive(t *testing.T) {
@@ -807,6 +807,18 @@ func TestIssue16(t *testing.T) {
 // TODO: test NextBuffer
 // TODO: test ReadOnlyBuffer
 // TODO: test NewObjEx
+
+func loadsLongEqual(t *testing.T, s string, expected int64) {
+	t.Helper()
+	if int64(int(expected)) == expected {
+		loadsNoErrEqual(t, s, int(expected))
+		return
+	}
+	actual := loadsNoErr(t, s)
+	if !reflect.DeepEqual(actual, big.NewInt(expected)) {
+		t.Errorf("expected *big.Int %d, actual: %T %v", expected, actual, actual)
+	}
+}
 
 func loadsNoErrEqual(t *testing.T, s string, expected interface{}) {
 	actual := loadsNoErr(t, s)

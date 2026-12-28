@@ -530,7 +530,7 @@ func loadLong(u *Unpickler) error {
 		sub = sub[0 : len(sub)-1]
 	}
 	str := string(sub)
-	i, err := strconv.ParseInt(str, 10, 64)
+	i, err := strconv.ParseInt(str, 10, strconv.IntSize)
 
 	if err != nil {
 		if ne, isNe := err.(*strconv.NumError); isNe && ne.Err == strconv.ErrRange {
@@ -584,7 +584,7 @@ func loadLong4(u *Unpickler) error {
 func decodeLong(bytes []byte) interface{} {
 	msBitSet := bytes[len(bytes)-1]&0x80 != 0
 
-	if len(bytes) > 8 {
+	if len(bytes) > strconv.IntSize/8 {
 		bi := new(big.Int)
 		_ = bytes[len(bytes)-1]
 		for i := len(bytes) - 1; i >= 0; i-- {
